@@ -219,6 +219,57 @@ test_that("bundleAppDir copies profile-specific renv.lock into bundle", {
   expect_match(lock_content, "4.4.0", all = FALSE)
 })
 
+test_that("bundleAppDir omits renv.lock listed in .rscignore", {
+  app_dir <- local_temp_app(list(
+    "app.R" = "1 + 1",
+    "renv.lock" = '{"R":{"Version":"4.3.0"}}',
+    ".rscignore" = "renv.lock"
+  ))
+
+  appFiles <- listDeploymentFiles(app_dir)
+  bundled <- bundleAppDir(app_dir, appFiles)
+  expect_false(file.exists(file.path(bundled, "renv.lock")))
+})
+
+test_that("bundleAppDir omits renv.lock missing from appFiles", {
+  app_dir <- local_temp_app(list(
+    "app.R" = "1 + 1",
+    "renv.lock" = '{"R":{"Version":"4.3.0"}}'
+  ))
+
+  bundled <- bundleAppDir(app_dir, "app.R")
+  expect_false(file.exists(file.path(bundled, "renv.lock")))
+})
+
+test_that("bundleAppDir omits profile-specific renv.lock when ignored", {
+  skip_if_not_installed("renv")
+
+  app_dir <- local_temp_app(list(
+    "app.R" = "1 + 1",
+    ".rscignore" = "renv.lock"
+  ))
+  profile_dir <- file.path(app_dir, "renv", "profiles", "dev")
+  dir.create(profile_dir, recursive = TRUE)
+  writeLines(
+    '{"R":{"Version":"4.4.0"}}',
+    file.path(profile_dir, "renv.lock")
+  )
+
+  withr::local_envvar(RENV_PROFILE = "dev")
+  bundled <- bundleAppDir(app_dir, listDeploymentFiles(app_dir))
+  expect_false(file.exists(file.path(bundled, "renv.lock")))
+})
+
+test_that("bundleAppDir keeps renv.lock listed in appFiles", {
+  app_dir <- local_temp_app(list(
+    "app.R" = "1 + 1",
+    "renv.lock" = '{"R":{"Version":"4.3.0"}}'
+  ))
+
+  bundled <- bundleAppDir(app_dir, c("app.R", "renv.lock"))
+  expect_true(file.exists(file.path(bundled, "renv.lock")))
+})
+
 test_that(".Rprofile without renv/packrt left as is", {
   lines <- c("1 + 1", "# Line 2", "library(foo)")
   path <- withr::local_tempfile(lines = lines)

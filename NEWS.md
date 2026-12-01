@@ -1,5 +1,9 @@
 # rsconnect (development version)
 
+* Listing `renv.lock` in `.rscignore`, or leaving it out of `appFiles`, again
+  excludes the lockfile from the bundle. rsconnect then captures R
+  dependencies from the local library instead of the lockfile (#1430).
+
 # rsconnect 1.12.0
 
 * `writeManifest()` and `deployApp()` now use all R constraints in the
