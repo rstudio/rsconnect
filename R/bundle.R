@@ -50,17 +50,36 @@ bundleAppDir <- function(
   # renv/profiles/<name>/renv.lock, which is excluded from the bundle (the
   # entire renv/ directory is ignored). Resolve the correct lockfile from the
   # original appDir and copy it into the bundle so that
-  # parseRenvDependencies() compares against the right lockfile.
+  # parseRenvDependencies() compares against the right lockfile. Skip this
+  # when the user excludes renv.lock from the bundle.
   profileLockfile <- tryCatch(
     resolveRenvLockFile(appDir),
     error = function(e) NULL
   )
-  if (!is.null(profileLockfile) && file.exists(profileLockfile)) {
+  if (
+    !is.null(profileLockfile) &&
+      file.exists(profileLockfile) &&
+      !isLockfileExcluded(appDir, appFiles)
+  ) {
     bundleLockfile <- file.path(bundleDir, "renv.lock")
     file.copy(profileLockfile, bundleLockfile, overwrite = TRUE)
   }
 
   bundleDir
+}
+
+# The user excludes renv.lock by listing it in .rscignore, or by leaving an
+# existing top-level renv.lock out of appFiles.
+isLockfileExcluded <- function(appDir, appFiles) {
+  ignoreFile <- file.path(appDir, ".rscignore")
+  if (
+    file.exists(ignoreFile) &&
+      "renv.lock" %in% readLines(ignoreFile, warn = FALSE)
+  ) {
+    return(TRUE)
+  }
+
+  file.exists(file.path(appDir, "renv.lock")) && !"renv.lock" %in% appFiles
 }
 
 tweakRProfile <- function(path) {

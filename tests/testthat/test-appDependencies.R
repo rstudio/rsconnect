@@ -62,6 +62,22 @@ test_that("appDependencies includes implicit deps when appMode forced", {
   )
 })
 
+test_that("appDependencies ignores out of sync renv.lock listed in .rscignore", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+
+  withr::local_options(renv.verbose = FALSE)
+
+  app_dir <- local_temp_app(list("app.R" = "library(withr)"))
+  renv::snapshot(app_dir, prompt = FALSE)
+  renv::record("withr@0.1.1", project = app_dir)
+  writeLines("renv.lock", file.path(app_dir, ".rscignore"))
+
+  deps <- appDependencies(app_dir)
+  withr_dep <- deps[deps$Package == "withr", ]
+  expect_equal(withr_dep$Version, as.character(packageVersion("withr")))
+})
+
 test_that("static project doesn't have deps", {
   skip_on_cran()
 
