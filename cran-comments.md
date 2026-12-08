@@ -1,6 +1,6 @@
 ## Summary
 
-Minor release with improvements for Connect and Connect Cloud deployments.
+Patch release to address a regression in ignore file processing.
 
 ## R CMD check results
 
