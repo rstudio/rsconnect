@@ -18,7 +18,7 @@ knitr::opts_chunk$set(
 library(rsconnect)
 ```
 
-Depending on the configuration of your environment, you may need to cutomize the way that rsconnect sends http requests. Typically, this is required for some special 
+Depending on your environment, you may need to customise the way that rsconnect sends HTTP requests, for example when connecting through a proxy.
 
 ## `.rsconnect_profile`
 
@@ -32,18 +32,18 @@ The following are run in order, if they exist, prior to deployment:
 * `~/.rsconnect_profile`, like `.Rprofile`; this will affect all apps that you deploy.
 
 * `.rsconnect_profile`, like `.Rprofile`; this will affect the current app.
-  Unlike `.Rprofile`, if `~/.rsconnect_profile`, is present, it will also be run.
+  Unlike `.Rprofile`, all three scripts are run if they exist.
 
 ## HTTP Proxy Environment Variable
 
-The most straightforward way to specify a proxy is to set the `HTTPS_PROXY` environment variable. For example, you could add the following code to your `.rsconnect_profile`:
+The most straightforward way to specify a proxy for HTTPS requests is to set the `https_proxy` environment variable. For example, you could add the following code to your `.rsconnect_profile`:
 
 ```R
-Sys.setenv(https_proxy = "https://proxy.example.com")
+Sys.setenv(https_proxy = "http://proxy.example.com")
 ```
 
 Proxy settings can include a host-name, port, and username/password if necessary. The following
-are all valid values for the `http_proxy` environment variable:
+are all valid proxy URLs. Use `http_proxy` for HTTP requests and `https_proxy` for HTTPS requests:
 
 * `http://proxy.example.com/`
 * `http://proxy.example.com:1080/`
@@ -61,11 +61,11 @@ options(
 )
 ```
 
-While `rsconnect.http.cookies` expects cookies formatted the same way that a webserver expects them:
+The `rsconnect.http.cookies` option takes a character vector of cookie values in `Set-Cookie` header format, without the header name:
 
 ```{r}
 options(
-  rsconnect.http.headers = c("cookie1=value1", "cookie2=value2")
+  rsconnect.http.cookies = c("cookie1=value1", "cookie2=value2")
 )
 ```
 
@@ -73,18 +73,18 @@ And you can supply other cookie parameters if needed:
 
 ```{r}
 options(
-  rsconnect.http.headers = "cookie1=value1; Expires=Thu, 31 Oct 2021 07:28:00 GMT; Secure"
+  rsconnect.http.cookies = "cookie1=value1; Max-Age=3600; Secure"
 )
 ```
 
-The custom headers are set first, so will be overridden by the headers that rsconnect needs to correctly operate. Similarly, cookies will be set prior to the first request, and will be overriden by anything returned by the server.
+Custom headers are included in outgoing requests alongside the headers set by rsconnect. Avoid supplying headers used internally for authentication. Custom cookies are added to the in-memory cookie store before each request. Cookies returned by the server can replace stored cookies with the same name and path; cookies specified in the option are added again on subsequent requests. The `Secure` attribute restricts a cookie to HTTPS requests.
 
 ## Other custom options
 
 Finally, you can supply any additional options supported by `curl::curl_options()` with `rsconnect.libcurl.options`, e.g.
 
 ```R
-options(rsconnect.libcurl.options = list(proxy = "http://proxy.example.com")
+options(rsconnect.libcurl.options = list(proxy = "http://proxy.example.com"))
 ```
 
 Run `curl::curl_options()` to see a list of options.

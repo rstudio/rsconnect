@@ -30,6 +30,12 @@
 #' the environment variable `RSCONNECT_TAR`. Leave undefined to use the default `tar`
 #' implementation.
 #'
+#' - `rsconnect.http.headers`: A named character vector of additional HTTP headers.
+#'
+#' - `rsconnect.http.cookies`: A character vector of cookies in `Set-Cookie` header format,
+#' without the header name. See `vignette("custom-http", package = "rsconnect")` for examples
+#' of both options.
+#'
 #' - `rsconnect.libcurl.options`: A named list of additional cURL options to use when making HTTP
 #' requests. Run `curl::curl_options()` to see available options.
 #'
@@ -44,7 +50,7 @@
 #' - `rsconnect.locale`: Override the detected locale.
 #'
 #' - `rsconnect.max.bundle.size`: The maximum size, in bytes, for deployed content. If not set,
-#' defaults to 3 GB.
+#' defaults to 5 GiB (5 * 1024^3 bytes).
 #'
 #' - `rsconnect.max.bundle.files`: The maximum number of files to deploy. If not set, defaults to
 #' 10,000.
