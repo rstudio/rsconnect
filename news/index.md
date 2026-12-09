@@ -1,6 +1,15 @@
 # Changelog
 
+## rsconnect 1.12.1
+
+- Listing `renv.lock` in `.rscignore`, or leaving it out of `appFiles`,
+  again excludes the lockfile from the bundle. rsconnect then captures R
+  dependencies from the local library instead of the lockfile
+  ([\#1430](https://github.com/rstudio/rsconnect/issues/1430)).
+
 ## rsconnect 1.12.0
+
+CRAN release: 2026-11-19
 
 - [`writeManifest()`](https://rstudio.github.io/rsconnect/reference/writeManifest.md)
   and
