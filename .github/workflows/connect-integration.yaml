@@ -89,6 +89,6 @@ jobs:
         with:
           version: ${{ matrix.version }}
           env: ${{ matrix.connectEnv }}
-          license: ${{ secrets.CONNECT_LICENSE_FILE }}
+          license: ${{ secrets.CONNECT_LICENSE_TESTING }}
           command: |
             Rscript -e 'testthat::test_dir("tests/integration", package="rsconnect", load_package="installed")'
