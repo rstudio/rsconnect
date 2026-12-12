@@ -28,6 +28,10 @@ content bundles. This may cause invalid bundles in some environments. In those c
 option to specify a path to an alternate \code{tar} executable. This option can also be specified in
 the environment variable \code{RSCONNECT_TAR}. Leave undefined to use the default \code{tar}
 implementation.
+\item \code{rsconnect.http.headers}: A named character vector of additional HTTP headers.
+\item \code{rsconnect.http.cookies}: A character vector of cookies in \code{Set-Cookie} header format,
+without the header name. See \code{vignette("custom-http", package = "rsconnect")} for examples
+of both options.
 \item \code{rsconnect.libcurl.options}: A named list of additional cURL options to use when making HTTP
 requests. Run \code{curl::curl_options()} to see available options.
 \item \code{rsconnect.error.trace}: When \code{TRUE}, print detailed stack traces for errors occurring during
@@ -37,7 +41,7 @@ after they are deployed.
 \item \code{rsconnect.locale.cache}: When \code{FALSE}, disable the detected locale cache (Windows only).
 \item \code{rsconnect.locale}: Override the detected locale.
 \item \code{rsconnect.max.bundle.size}: The maximum size, in bytes, for deployed content. If not set,
-defaults to 3 GB.
+defaults to 5 GiB (5 * 1024^3 bytes).
 \item \code{rsconnect.max.bundle.files}: The maximum number of files to deploy. If not set, defaults to
 10,000.
 \item \code{rsconnect.force.update.apps}: When \code{TRUE}, bypasses the prompt to confirm whether you wish to
