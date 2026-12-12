@@ -73,11 +73,11 @@ And you can supply other cookie parameters if needed:
 
 ```{r}
 options(
-  rsconnect.http.cookies = "cookie1=value1; Max-Age=3600; Secure"
+  rsconnect.http.cookies = "cookie1=value1; Secure"
 )
 ```
 
-Custom headers are included in outgoing requests alongside the headers set by rsconnect. Avoid supplying headers used internally for authentication. Custom cookies are added to the in-memory cookie store before each request. Cookies returned by the server can replace stored cookies with the same name and path; cookies specified in the option are added again on subsequent requests. The `Secure` attribute restricts a cookie to HTTPS requests.
+Custom headers are included in outgoing requests alongside the headers set by rsconnect. Don't supply the headers rsconnect uses for authentication (`Authorization`, `X-Auth-Token`, `X-Auth-Signature`, `X-Content-Checksum`, and `X-RSC-Authorization`). A duplicate header is merged with rsconnect's into a single value, which breaks authentication. Custom cookies are added to the in-memory cookie store before each request. Cookies returned by the server can replace stored cookies with the same name and path; cookies specified in the option are added again on subsequent requests. The `Secure` attribute restricts a cookie to HTTPS requests. Expiry attributes such as `Max-Age` do not apply to cookies supplied through this option because they are added again before each request.
 
 ## Other custom options
 
