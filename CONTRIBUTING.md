@@ -128,9 +128,8 @@ Make assertions specific. Do not only check that a call succeeds or fails.
 Check the values that the code produces, for example the request body or the
 URL that the code sends.
 
-Integration tests are in `tests/integration` and
-`tests/shinyapps-integration`. They need live servers and run in CI, not with
-`devtools::test()`.
+Integration tests are in `tests/integration`. They need live servers and run in
+CI, not with `devtools::test()`.
 
 ## Code style
 

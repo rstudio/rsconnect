@@ -31,8 +31,8 @@ Run these steps after you change code, and fix the problems that they find:
 3. Run `lintr::lint_package()`.
 4. If you changed roxygen comments, run `devtools::document()`.
 
-Do not try to run the integration tests in `tests/integration` or
-`tests/shinyapps-integration`. They need live servers.
+Do not try to run the integration tests in `tests/integration`. They need live
+servers.
 
 If a snapshot test fails, read the diff in `tests/testthat/_snaps/`. Accept the
 new snapshot only if the change is intended, and tell the user which snapshots
