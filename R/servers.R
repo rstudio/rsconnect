@@ -303,7 +303,7 @@ validateConnectUrl <- function(
   response <- NULL
   cnd <- catch_cnd(response <- GET_server_settings(url), "error")
 
-  if (is_http && cnd_inherits(cnd, "OPERATION_TIMEDOUT")) {
+  if (is_http && cnd_inherits(cnd, "curl_error_operation_timedout")) {
     url <- gsub("^http://", "https://", url)
     cnd <- catch_cnd(response <- GET_server_settings(url), "error")
   }
