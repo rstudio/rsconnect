@@ -143,6 +143,109 @@ test_that("validateConnectUrl() returns message for non-JSON response", {
   expect_match(result$message, "Endpoint did not return JSON")
 })
 
+test_that("validateConnectUrl() retries https:// when http:// times out", {
+  timeout_cnd <- rlang::error_cnd(
+    class = c("httr2_failure", "httr2_error"),
+    message = "Failed to perform HTTP request.",
+    parent = rlang::error_cnd(
+      class = c("curl_error_operation_timedout", "curl_error"),
+      message = "Timeout was reached"
+    )
+  )
+  attempted_urls <- character()
+  local_mocked_bindings(
+    GET = function(service, authInfo, path, timeout = NULL) {
+      attempted_urls <<- c(attempted_urls, paste0(buildHttpUrl(service), path))
+      if (identical(service$protocol, "http")) {
+        rlang::cnd_signal(timeout_cnd)
+      }
+      structure(
+        list(version = "1.0"),
+        httpContentType = "application/json",
+        httpUrl = "https://connect.example.com:3939/__api__/server_settings"
+      )
+    },
+    .package = "rsconnect"
+  )
+
+  result <- validateConnectUrl("connect.example.com:3939")
+
+  expect_true(result$valid)
+  expect_equal(result$url, "https://connect.example.com:3939/__api__")
+  expect_equal(
+    attempted_urls,
+    c(
+      "http://connect.example.com:3939/__api__/server_settings",
+      "https://connect.example.com:3939/__api__/server_settings"
+    )
+  )
+})
+
+test_that("validateConnectUrl() retries direct curl_error_operation_timedout and stops after https://", {
+  timeout_cnd <- rlang::error_cnd(
+    class = c("curl_error_operation_timedout", "curl_error"),
+    message = "Timeout was reached"
+  )
+  attempted_urls <- character()
+  local_mocked_bindings(
+    GET = function(service, authInfo, path, timeout = NULL) {
+      attempted_urls <<- c(attempted_urls, paste0(buildHttpUrl(service), path))
+      rlang::cnd_signal(timeout_cnd)
+    },
+    .package = "rsconnect"
+  )
+
+  result <- validateConnectUrl("connect.example.com:3939")
+
+  expect_false(result$valid)
+  expect_equal(result$message, "Timeout was reached")
+  expect_equal(
+    attempted_urls,
+    c(
+      "http://connect.example.com:3939/__api__/server_settings",
+      "https://connect.example.com:3939/__api__/server_settings"
+    )
+  )
+})
+
+test_that("validateConnectUrl() does not retry on non-timeout errors or https:// URLs", {
+  connect_err <- rlang::error_cnd(
+    class = c("curl_error_couldnt_connect", "curl_error"),
+    message = "Failed to connect"
+  )
+  timeout_cnd <- rlang::error_cnd(
+    class = c("curl_error_operation_timedout", "curl_error"),
+    message = "Timeout was reached"
+  )
+  attempted_urls <- character()
+  local_mocked_bindings(
+    GET = function(service, authInfo, path, timeout = NULL) {
+      attempted_urls <<- c(attempted_urls, paste0(buildHttpUrl(service), path))
+      if (identical(service$protocol, "https")) {
+        rlang::cnd_signal(timeout_cnd)
+      }
+      rlang::cnd_signal(connect_err)
+    },
+    .package = "rsconnect"
+  )
+
+  res_http <- validateConnectUrl("connect.example.com:3939")
+  expect_false(res_http$valid)
+  expect_equal(
+    attempted_urls,
+    "http://connect.example.com:3939/__api__/server_settings"
+  )
+
+  attempted_urls <- character()
+  res_https <- validateConnectUrl("https://connect.example.com:3939")
+  expect_false(res_https$valid)
+  expect_equal(res_https$message, "Timeout was reached")
+  expect_equal(
+    attempted_urls,
+    "https://connect.example.com:3939/__api__/server_settings"
+  )
+})
+
 test_that("addServer() and addServerCertificate() inform about their actions", {
   local_temp_config()
 

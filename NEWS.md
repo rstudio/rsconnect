@@ -1,5 +1,9 @@
 # rsconnect (development version)
 
+* `validateConnectUrl()` (used by `addServer()` and the RStudio IDE) now
+  retries with `https://` when an `http://` request times out under the
+  `curl` and `httr2` backends (#1429).
+
 # rsconnect 1.12.1
 
 * Listing `renv.lock` in `.rscignore`, or leaving it out of `appFiles`, again
